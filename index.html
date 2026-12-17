@@ -173,6 +173,7 @@ const topRows=[0,1,2].map(i=>{const r=el("div",$("#top"),null,"row"),h=el("span"
 const saveMain=o=>save("main",{...main(),...o});
 function row(p,text,done,onCheck,onDel){const r=el("div",p,null,"ev");if(onCheck)check(r,done,"Done: "+text,onCheck);el("span",r,text,done?"done":"");if(onDel){const x=el("button",r,"×");x.type="button";x.setAttribute("aria-label","Delete "+text);x.onclick=()=>{if(x.textContent==="Delete?")return onDel();x.textContent="Delete?";setTimeout(()=>x.textContent="×",3000)}}return r}
 const clear=s=>{const e=$(s);e.textContent="";return e};
+const h12=t=>(+t.slice(0,2)%12||12)+t.slice(2,5)+(+t.slice(0,2)<12?" am":" pm");
 const events=()=>[...(main().events||[])].sort((a,b)=>(a.date+(a.time||"99")).localeCompare(b.date+(b.time||"99")));
 const evRow=(p,e,label)=>row(p,label+e.t,e.done,()=>saveMain({events:events().map(x=>x.id===e.id?{...x,done:!x.done}:x)}),()=>saveMain({events:events().filter(x=>x.id!==e.id)}));
 const sleepHrs=d=>{if(!d.bed||!d.wake)return null;const m=t=>+t.slice(0,2)*60+ +t.slice(3);return((m(d.wake)-m(d.bed)+1440)%1440)/60};
@@ -213,13 +214,13 @@ function render(){
  {const y=new Date();y.setDate(y.getDate()-1);const yk=key(y),r=clear("#roll"),open=d.top.some(x=>!x.t),its=docs["day-"+yk]&&open?day(yk).top.filter(x=>x.t&&!x.d&&!d.top.some(z=>z.t===x.t)):[];
   if(its.length){el("small",r,"Unfinished yesterday. Tap to bring it into today:");its.forEach(it=>{const b=el("button",r,"+ "+it.t);b.type="button";b.onclick=()=>edit(x=>{const i=x.top.findIndex(z=>!z.t);if(i>-1)x.top[i]={t:it.t}})})}}
  clear("#list");d.list.forEach((it,i)=>row($("#list"),it.t,it.d,()=>edit(x=>x.list[i].d=!x.list[i].d),()=>edit(x=>x.list.splice(i,1))));
- clear("#sched");events().filter(e=>(e.date===today&&!e.time)||(e.date<today&&!e.done)).forEach(e=>evRow($("#sched"),e,e.date<today?"Overdue "+e.date.slice(5)+"  ":e.time?e.time+"  ":""));(m.fixed||[]).filter(x=>!x.time&&repeats(x,d,now.getDay())).forEach(x=>row($("#sched"),x.t,(d.fx||{})[x.id],()=>edit(z=>{z.fx={...z.fx};z.fx[x.id]=!z.fx[x.id]})));
+ clear("#sched");events().filter(e=>(e.date===today&&!e.time)||(e.date<today&&!e.done)).forEach(e=>evRow($("#sched"),e,e.date<today?"Overdue "+e.date.slice(5)+"  ":e.time?h12(e.time)+"  ":""));(m.fixed||[]).filter(x=>!x.time&&repeats(x,d,now.getDay())).forEach(x=>row($("#sched"),x.t,(d.fx||{})[x.id],()=>edit(z=>{z.fx={...z.fx};z.fx[x.id]=!z.fx[x.id]})));
  if(!$("#sched").children.length)el("small",$("#sched"),"Nothing here.");
- {const FL=clear("#fxlist");(m.fixed||[]).slice().sort((a,b)=>a.time.localeCompare(b.time)).forEach(x=>row(FL,(x.time||"Any time")+"  "+x.t+" · "+(x.r==="days"?(x.days||[]).map(i=>WD[i]).join(", "):({all:"every day",school:"school days",wknd:"weekends"})[x.r]),false,null,()=>saveMain({fixed:m.fixed.filter(y=>y.id!==x.id)})));$("#nsb").textContent=d.noSchool?"Put school back":"No school today";const T=clear("#timeline"),te=events().filter(e=>e.date===today&&e.time),SB=[1,2,3,4,5].includes(now.getDay())&&!d.noSchool?SCHOOL:[],FX=(m.fixed||[]).filter(x=>x.time&&repeats(x,d,now.getDay())),hs=[...FX.map(x=>+x.time.slice(0,2)),...te.map(e=>+e.time.slice(0,2)),...SB.map(x=>x[0])],lo=Math.min(7,...hs),hi=Math.max(21,...hs);
-  for(let h=lo;h<=hi;h++){const r=el("div",T,null,h===now.getHours()?"slot now":"slot");el("small",r,(h%12||12)+(h<12?" am":" pm"));const c=el("div",r),here=te.filter(e=>+e.time.slice(0,2)===h);SB.filter(x=>x[0]===h).forEach(x=>el("div",c,x[1],"ev"));FX.filter(x=>+x.time.slice(0,2)===h).forEach(x=>row(c,x.time+"  "+x.t,(d.fx||{})[x.id],()=>edit(z=>{z.fx={...z.fx};z.fx[x.id]=!z.fx[x.id]})));here.forEach(e=>evRow(c,e,e.time+"  "));if(!here.length&&!SB.some(x=>x[0]===h)&&!FX.some(x=>+x.time.slice(0,2)===h)){const b=el("button",c,"+ free","free");b.type="button";b.onclick=()=>{$("#tlh").value=String(h).padStart(2,"0")+":00";$("#tlt").focus()}}}}
+ {const FL=clear("#fxlist");(m.fixed||[]).slice().sort((a,b)=>a.time.localeCompare(b.time)).forEach(x=>row(FL,(x.time?h12(x.time):"Any time")+"  "+x.t+" · "+(x.r==="days"?(x.days||[]).map(i=>WD[i]).join(", "):({all:"every day",school:"school days",wknd:"weekends"})[x.r]),false,null,()=>saveMain({fixed:m.fixed.filter(y=>y.id!==x.id)})));$("#nsb").textContent=d.noSchool?"Put school back":"No school today";const T=clear("#timeline"),te=events().filter(e=>e.date===today&&e.time),SB=[1,2,3,4,5].includes(now.getDay())&&!d.noSchool?SCHOOL:[],FX=(m.fixed||[]).filter(x=>x.time&&repeats(x,d,now.getDay())),hs=[...FX.map(x=>+x.time.slice(0,2)),...te.map(e=>+e.time.slice(0,2)),...SB.map(x=>x[0])],lo=Math.min(7,...hs),hi=Math.max(21,...hs);
+  for(let h=lo;h<=hi;h++){const r=el("div",T,null,h===now.getHours()?"slot now":"slot");el("small",r,(h%12||12)+(h<12?" am":" pm"));const c=el("div",r),here=te.filter(e=>+e.time.slice(0,2)===h);SB.filter(x=>x[0]===h).forEach(x=>el("div",c,x[1],"ev"));FX.filter(x=>+x.time.slice(0,2)===h).forEach(x=>row(c,h12(x.time)+"  "+x.t,(d.fx||{})[x.id],()=>edit(z=>{z.fx={...z.fx};z.fx[x.id]=!z.fx[x.id]})));here.forEach(e=>evRow(c,e,h12(e.time)+"  "));if(!here.length&&!SB.some(x=>x[0]===h)&&!FX.some(x=>+x.time.slice(0,2)===h)){const b=el("button",c,"+ free","free");b.type="button";b.onclick=()=>{$("#tlh").value=String(h).padStart(2,"0")+":00";$("#tlt").focus()}}}}
  nextUp();
  renderLeads();
- clear("#upcoming");events().filter(e=>e.date>=today||!e.done).forEach(e=>evRow($("#upcoming"),e,(e.date<today?"Overdue ":"")+e.date.slice(5)+" "+(e.time||"")+"  "));
+ clear("#upcoming");events().filter(e=>e.date>=today||!e.done).forEach(e=>evRow($("#upcoming"),e,(e.date<today?"Overdue ":"")+e.date.slice(5)+" "+(e.time?h12(e.time):"")+"  "));
  {const L=clear("#school"),it=(m.school||[]).map((x,i)=>({...x,i})).sort((a,b)=>(a.d?1:0)-(b.d?1:0)||(a.date||"9").localeCompare(b.date||"9"));it.forEach(x=>{const r=row(L,(x.date?(x.date<today&&!x.d?"Overdue ":"Due ")+x.date.slice(5)+"  ":"")+x.t,x.d,()=>saveMain({school:m.school.map((y,j)=>j===x.i?{...y,d:!y.d}:y)}),()=>saveMain({school:m.school.filter((y,j)=>j!==x.i)}))});if(!it.length)el("small",L,"Nothing due. Add homework, tests and projects.")}
  clear("#habits");habits().forEach(h=>row($("#habits"),h,d.hab[h],()=>edit(x=>x.hab[h]=!x.hab[h])));
  $("#water").textContent=d.water;$("#fill").style.height=Math.min(100,d.water*12.5)+"%";
@@ -442,4 +443,13 @@ addEventListener("online",sync);document.addEventListener("visibilitychange",()=
 const mine=render;render=function(){SCHOOL.splice(0,SCHOOL.length,...(docs.main?.schoolTimes||[]));mine()};
 const wait=setInterval(()=>{if(ready){clearInterval(wait);sync()}},200);
 })();
-</script><style>@media(max-width:600px){body{padding-top:56px!important}}</style><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script></body></html>
+</script><style>@media(prefers-reduced-motion:no-preference){
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.card{animation:rise .42s cubic-bezier(.22,1,.36,1) backwards}
+.card:nth-of-type(2){animation-delay:.04s}.card:nth-of-type(3){animation-delay:.08s}.card:nth-of-type(4){animation-delay:.12s}.card:nth-of-type(n+5){animation-delay:.16s}
+button{transition:transform .18s cubic-bezier(.34,1.56,.64,1),background-color .25s,color .25s,border-color .25s,opacity .25s}
+button:active{transform:scale(.92);transition-duration:.06s}
+input,select{transition:border-color .2s,background-color .2s,box-shadow .2s}
+#syncbox:not([hidden]){animation:rise .28s cubic-bezier(.22,1,.36,1)}
+small:not(:empty){animation:rise .3s ease-out}
+}</style><style>@media(max-width:600px){body{padding-top:56px!important}}</style><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script></body></html>
