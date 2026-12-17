@@ -1,2 +1,1 @@
-# planner
-Daily planner web app
+Daily planner web app.
