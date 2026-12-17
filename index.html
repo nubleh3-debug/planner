@@ -113,16 +113,16 @@ nav svg{width:24px;height:24px;margin:0;fill:none;stroke:currentColor;stroke-wid
 <section class="card w3"><h2>Habits</h2><div id="habits"></div></section>
 <section class="card w6"><h2>School work and deadlines</h2><form class="row" id="schform"><input type="text" id="sct" placeholder="Essay, math homework, exam…"><input type="date" id="scd" aria-label="Due date" style="flex:none;width:auto"><button>Add</button></form><div id="school"></div></section>
 <section class="card w6" id="outcard"><h2>Nubleh outreach</h2><div class="row"><div class="big" id="outn">0</div><small style="flex:1">businesses messaged today</small><button id="outm" aria-label="Remove one">−</button><button id="outp" class="on" aria-label="Add one">+ 1</button></div><div class="bar"><i id="outbar"></i></div><small id="outw"></small><label>Weekly goal<input id="outgoal" inputmode="numeric" placeholder="25"></label><form class="row" id="leadform"><input type="text" id="leadn" placeholder="Business you messaged"><button>Add</button></form><small>Adding a name also counts as +1.</small><div id="leads"></div></section>
-<section class="card w6" id="spcard"><h2>Spending</h2><div class="row"><div class="big" id="spt">$0.00</div><small style="flex:1">spent today</small></div><small id="spm"></small><form class="row" id="spform" style="flex-wrap:wrap"><input id="spa" inputmode="decimal" placeholder="Amount" style="flex:1;width:auto"><select id="sps" aria-label="Paid with" style="flex:1;width:auto"><option>Cash App</option><option>Cash</option></select><input type="text" id="spn" placeholder="What for" style="flex-basis:100%"><button>Add</button></form><div id="splist"></div></section>
+<section class="card w6" id="spcard"><h2>Spending</h2><div class="row"><div class="big" id="spt">$0.00</div><small style="flex:1">spent today</small></div><div class="bar"><i id="spbar"></i></div><small id="spleft"></small><label>Weekly max<input id="spmax" inputmode="decimal" placeholder="50"></label><small id="spm"></small><form class="row" id="spform" style="flex-wrap:wrap"><input id="spa" inputmode="decimal" placeholder="Amount" style="flex:1;width:auto"><select id="sps" aria-label="Paid with" style="flex:1;width:auto"><option>Cash App</option><option>Cash</option></select><input type="text" id="spn" placeholder="What for" style="flex-basis:100%"><button>Add</button></form><div id="splist"></div></section>
 <section class="card w6" id="incard"><h2>Money made</h2><div class="row"><div class="big" id="int">$0.00</div><small style="flex:1">made today</small></div><small id="inm"></small><div class="bar"><i id="inbar"></i></div><small id="innet"></small><form class="row" id="inform" style="flex-wrap:wrap"><input id="ina" inputmode="decimal" placeholder="Amount" style="flex:1;width:auto"><select id="ins" aria-label="From" style="flex:1;width:auto"><option>Nubleh Studio</option><option>Dad's office</option><option>ClearPeak</option><option>Other</option></select><input type="text" id="inn" placeholder="What for" style="flex-basis:100%"><button>Add</button></form><div id="inlist"></div></section>
 <section class="card"><h2>Water</h2><div class="row"><div class="glass"><i id="fill"></i></div><div><div class="big"><span id="water">0</span>/8</div><button id="wm" aria-label="Remove a glass">−</button> <button id="wp" aria-label="Add a glass">+ glass</button></div></div></section>
-<section class="card"><h2>Sleep</h2><div class="big" id="hrs">–</div><div class="bar"><i id="hbar"></i></div><label>Went to bed<input type="time" data-d="bed"></label><label>Woke up<input type="time" data-d="wake"></label></section>
+<section class="card"><h2 class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="moon" d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.500 11.5z"/><path class="z z1" d="M14 4h3l-3 3.500h3"/><path class="z z2" d="M19 8h2.500L19 11h2.500"/></svg>Sleep</h2><div class="big" id="hrs">–</div><div class="bar"><i id="hbar"></i></div><label>Went to bed<input type="time" data-d="bed"></label><label>Woke up<input type="time" data-d="wake"></label></section>
 <section class="card"><h2>Move</h2><div class="big" id="clock">20:00</div><button id="timer">Start</button><label>Push-ups (Sunday check-in)<input data-d="push" inputmode="numeric"></label></section>
 <section class="card w3"><h2>My mind today</h2><label>Energy <b id="v-energy"></b><input type="range" min="0" max="100" data-d="energy"></label><label>Mood <b id="v-mood"></b><input type="range" min="0" max="100" data-d="mood"></label><label>Focus <b id="v-focus"></b><input type="range" min="0" max="100" data-d="focus"></label></section>
-<section class="card w3"><h2>Read and reflect</h2><label>Book<input data-k="book" placeholder="What you're reading"></label><label>Pages today<input data-d="pages" inputmode="numeric"></label><label>One line about today<input data-d="line" placeholder="Worth remembering"></label></section>
+<section class="card w6"><h2 class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/></svg>Read and reflect</h2><div class="book"><div class="leaf"><label>Book<input data-k="book" placeholder="What you're reading"></label><label>Pages today<input data-d="pages" inputmode="numeric"></label></div><div class="leaf"><label>One line about today<textarea data-d="line" rows="4" placeholder="Worth remembering"></textarea></label></div><i class="flip" aria-hidden="true"></i></div></section>
 </div>
 <div class="grid page" id="p-week">
-<section class="card w6"><h2>This week</h2><div class="week" id="week"></div></section>
+<section class="card w6"><h2>This week</h2><div class="row" style="margin-bottom:8px"><button type="button" id="wprev" aria-label="Previous week">‹</button><small id="wlabel" style="flex:1;text-align:center"></small><button type="button" id="wnext" aria-label="Next week">›</button></div><div class="week" id="week"></div><h2 id="dayname" style="margin-top:16px"></h2><div id="dayplan"></div><form class="row" id="dayform" style="flex-wrap:wrap"><input type="text" id="dayt" placeholder="Plan something for this day" style="flex-basis:100%"><input type="time" id="dayh" aria-label="Time" style="flex:1;width:auto"><button>Add</button></form><div id="daydid"></div></section>
 <section class="card w6"><h2>Statistics, last 7 days</h2><div class="charts" id="charts"></div></section>
 <section class="card w6"><h2>Weekly review</h2><div id="review"></div><label>One change for next week<input id="wchange" placeholder="What will you do differently?"></label></section>
 <section class="card w6"><h2>Coming up</h2><form class="row" id="evform"><input type="text" id="evt" placeholder="What"><input type="date" id="evd" aria-label="Date"><input type="time" id="evh" aria-label="Time"><button>Add</button></form><div id="upcoming"></div></section>
@@ -143,6 +143,7 @@ nav svg{width:24px;height:24px;margin:0;fill:none;stroke:currentColor;stroke-wid
 <section class="card w6"><h2>Your sign</h2><select id="sign" aria-label="Sign"></select><div class="ans" id="horo"></div><div class="row"><button id="horobtn">Today's thought</button></div><small>For fun only.</small></section>
 </div>
 <div class="grid page" id="p-me">
+<section class="card w6"><h2>Make it yours</h2><label>Your name<input id="pname" placeholder="What should it call you?"></label><label>Your color<input type="color" id="pcolor" value="#b06cff"></label><button type="button" id="pcolorx">Use the theme color</button><label>Show these cards</label><div id="pcards"></div></section>
 <section class="card w6"><h2>Look</h2><button data-th="violet">Mountain</button> <button data-th="ember">Sunset</button> <button data-th="ocean">Night</button> <button data-th="light">Light</button><label>Your own wallpaper (this device only)<input type="file" id="wall" accept="image/*"></label><button type="button" id="wallx">Remove my photo</button> <small id="wallmsg"></small></section>
 <section class="card w6"><h2>Your habits</h2><textarea id="habedit" rows="6" aria-label="One habit per line"></textarea><small>One per line.</small></section>
 </div>
@@ -204,10 +205,10 @@ function renderLeads(){const L=clear("#leads"),all=main().leads||[],put=(id,o)=>
  if(!all.length)el("small",L,"Add each business you message. It comes due for a follow-up in 3 days.")}
 function render(){
  const d=day(),m=main(),now=new Date();
- document.documentElement.dataset.t=m.theme||"violet";
+ document.documentElement.dataset.t=m.theme||"violet";personalize(m);
  $$("[data-th]").forEach(b=>b.className=b.dataset.th===(m.theme||"violet")?"on":"");
  $("#date").textContent=now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
- $("#hi").textContent=(now.getHours()<12?"Good morning":now.getHours()<18?"Good afternoon":"Good evening")+(main().who?", "+main().who:"");
+ $("#hi").textContent=(now.getHours()<12?"Good morning":now.getHours()<18?"Good afternoon":"Good evening")+(m.who?", "+m.who:"");
  topRows.forEach((r,i)=>{r.h.textContent="";check(r.h,d.top[i].d,"Done: priority "+(i+1),()=>edit(x=>x.top[i].d=!x.top[i].d));val(r.inp,d.top[i].t);r.inp.classList.toggle("done",!!d.top[i].d)});
  if(ready&&focus===null)focus=now.getHours()<12&&d.top.every(x=>!x.t);
  $("#p-today").classList.toggle("focus",!!focus);$("#start").hidden=!focus;
@@ -237,8 +238,7 @@ function render(){
   tile("Today",score(d)+"%",score(d)>=60?"Counts":"Keep going");tile("Streak",s+"d","60% or better");tile("Top 3",t3+"/3","finished");tile("Habits",hd+"/"+H2.length,"done");tile("Water",d.water+"/8","glasses");tile("Sleep",hr==null?"–":(Math.round(hr*10)/10)+"h","last night");tile("Made","$"+Math.round((m.income||[]).filter(x=>x.date.slice(0,7)===today.slice(0,7)).reduce((s,x)=>s+x.amt,0)).toLocaleString(),"this month");tile("Profit","$"+pf.toLocaleString(),Math.round(Math.min(100,pf/50))+"% of $5,000");
   tile("Next up",due?due.t:"Clear",due?(due.date===today?"Today":due.date.slice(5))+(od?" · "+od+" overdue":""):(od?od+" overdue":"nothing due"),!!due);
   const B=clear("#dbars");for(let i=6;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);const k=key(x),c=el("div",B),sc=docs["day-"+k]?score(day(k)):0;const bar=el("i",c);bar.style.height=Math.max(4,sc*.4)+"px";el("small",c,x.toLocaleDateString("en-US",{weekday:"narrow"}))}}
- clear("#week");const w=new Date();w.setDate(w.getDate()-(w.getDay()+6)%7);
- for(let i=0;i<7;i++){const k=key(w),c=el("div",$("#week"),null,k===today?"now":"");el("small",c,w.toLocaleDateString("en-US",{weekday:"short"}));el("b",c,w.getDate());el("small",c,docs["day-"+k]?score(day(k))+"%":"–");const n=events().filter(e=>e.date===k).length;el("small",c,n?" •"+n:"");w.setDate(w.getDate()+1)}
+ renderWeek();
  clear("#heat");for(let i=29;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);const k=key(x),c=el("i",$("#heat"));c.title=k;if(docs["day-"+k])el("b",c).style.opacity=score(day(k))/100}
  clear("#goals");(m.goals||[]).forEach((g,i)=>row($("#goals"),g.t,g.d,()=>saveMain({goals:m.goals.map((x,j)=>j===i?{...x,d:!x.d}:x)}),()=>saveMain({goals:m.goals.filter((x,j)=>j!==i)})));
  {const L=clear("#plans");(m.plans||[]).forEach((x,i)=>{const r=row(L,x.t,x.d,()=>saveMain({plans:m.plans.map((y,j)=>j===i?{...y,d:!y.d}:y)}),()=>saveMain({plans:m.plans.filter((y,j)=>j!==i)}));const b=el("button",r,"Today");b.type="button";b.onclick=()=>{edit(z=>z.list.push({t:x.t}));saveMain({plans:m.plans.filter((y,j)=>j!==i)})};r.insertBefore(b,b.previousSibling)});if(!(m.plans||[]).length)el("small",L,"Nothing to plan yet.")}
@@ -271,7 +271,7 @@ function render(){
     $("#inbar").style.width=Math.min(100,tm/50)+"%";$("#innet").textContent="Kept this month: "+f(tm-spm)+" (made "+f(tm)+" minus spent "+f(spm)+"). Bar is progress to $5,000.";
     {const L=clear("#inlist");[...mo].reverse().slice(0,8).forEach(x=>row(L,x.date.slice(5)+"  "+f(x.amt)+"  "+x.src+(x.t?"  "+x.t:""),false,null,()=>saveMain({income:I.filter(y=>y.id!==x.id)})))}}
    {const S=m.spend||[],f=n=>"$"+(Math.round(n*100)/100).toFixed(2),sum=a=>a.reduce((s,x)=>s+x.amt,0),mo=S.filter(x=>x.date.slice(0,7)===today.slice(0,7));
-   $("#spt").textContent=f(sum(S.filter(x=>x.date===today)));$("#spm").textContent=f(sum(mo))+" this month · Cash App "+f(sum(mo.filter(x=>x.src==="Cash App")))+" · Cash "+f(sum(mo.filter(x=>x.src==="Cash")));
+   $("#spt").textContent=f(sum(S.filter(x=>x.date===today)));{const cap=Number(m.weekMax)||50,mn=noon(today);mn.setDate(mn.getDate()-(mn.getDay()+6)%7);const from=key(mn),t=sum(S.filter(x=>x.date>=from&&x.date<=today)),over=t>cap;$("#spleft").textContent=f(t)+" spent this week · "+(over?"over by "+f(t-cap)+" (max "+f(cap)+")":f(cap-t)+" left of "+f(cap));$("#spcard").classList.toggle("over",over);$("#spbar").style.width=Math.min(100,t/cap*100)+"%";val($("#spmax"),m.weekMax||50)}$("#spm").textContent=f(sum(mo))+" this month · Cash App "+f(sum(mo.filter(x=>x.src==="Cash App")))+" · Cash "+f(sum(mo.filter(x=>x.src==="Cash")));
    const L=clear("#splist");[...mo].reverse().slice(0,8).forEach(x=>row(L,x.date.slice(5)+"  "+f(x.amt)+"  "+x.src+(x.t?"  "+x.t:""),false,null,()=>saveMain({spend:S.filter(y=>y.id!==x.id)})))}
   const E=$("#eve");E.hidden=now.getHours()<20;
   if(!E.hidden){const t=clear("#evetxt"),l=d.top.filter(x=>x.t&&!x.d).length,hl=habits().filter(h=>!d.hab[h]).length,wl=Math.max(0,8-d.water);
@@ -296,6 +296,7 @@ $$("[data-p]").forEach(b=>b.onclick=()=>tab(b.dataset.p));tab("today");
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function form(f,i,fn){$(f).onsubmit=e=>{e.preventDefault();const t=$(i).value.trim();if(!t||!ready)return;$(i).value="";fn(t)}}
 form("#schform","#sct",t=>{saveMain({school:[...(main().school||[]),{t,date:$("#scd").value}]});$("#scd").value=""});
+$("#spmax").onchange=e=>{const v=Number(e.target.value);if(ready&&v>0)saveMain({weekMax:v})};
 form("#goalform","#goal",t=>saveMain({goals:[...(main().goals||[]),{t}]}));
 form("#planform","#plan",t=>saveMain({plans:[...(main().plans||[]),{t}]}));
 form("#noteform","#note",t=>saveMain({notes:[{t,date:today.slice(5)},...(main().notes||[])]}));
@@ -347,6 +348,55 @@ function addParsed(t,msg){
  if(any.length)edit(d=>d.list.push(...any.map(x=>({t:x.t}))));
  const when=x=>!x.date?"anytime":(x.date===today?"today":x.date===inDays(1)?"tomorrow":x.date.slice(5))+(x.time?" "+((+x.time.slice(0,2)%12)||12)+(x.time.slice(3)==="00"?"":":"+x.time.slice(3))+(x.time<"12"?" am":" pm"):"");
  msg.textContent="Added "+items.length+": "+items.map(x=>x.t+" ("+when(x)+")").join(", ")+"."}
+let wkOff=0,sel=null;
+const noon=k=>new Date(k+"T12:00:00");
+const money=n=>"$"+(Math.round(n*100)/100).toFixed(2);
+function renderWeek(){
+ const k0=sel||today,w=new Date();w.setDate(w.getDate()-(w.getDay()+6)%7+wkOff*7);
+ $("#wlabel").textContent=wkOff===0?"This week":wkOff===1?"Next week":wkOff===-1?"Last week":"Week of "+w.toLocaleDateString("en-US",{month:"short",day:"numeric"});
+ const W=clear("#week");
+ for(let i=0;i<7;i++){const k=key(w),c=el("div",W,null,(k===today?"now ":"")+(k===k0?"sel":""));c.setAttribute("role","button");c.tabIndex=0;c.setAttribute("aria-pressed",k===k0);c.onclick=()=>{sel=k;renderWeek()};c.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();c.onclick()}};
+  el("small",c,w.toLocaleDateString("en-US",{weekday:"short"}));el("b",c,w.getDate());el("small",c,docs["day-"+k]?score(day(k))+"%":"–");const n=events().filter(e=>e.date===k).length;el("small",c,n?" •"+n:"");w.setDate(w.getDate()+1)}
+ renderDay(k0)}
+function renderDay(k){
+ const d=day(k),past=k<today,future=k>today,dt=noon(k),wd=dt.getDay(),m=main();
+ $("#dayname").textContent=(k===today?"Today, ":"")+dt.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
+ const P=clear("#dayplan"),ev=events().filter(e=>e.date===k),fx=(m.fixed||[]).filter(x=>repeats(x,d,wd)).sort((a,b)=>(a.time||"99").localeCompare(b.time||"99"));
+ el("small",P,"Planned");
+ ev.filter(e=>!e.done).forEach(e=>evRow(P,e,e.time?h12(e.time)+"  ":""));
+ fx.filter(x=>!(d.fx||{})[x.id]).forEach(x=>row(P,(x.time?h12(x.time)+"  ":"")+x.t+" (repeats)",false));
+ if(!ev.some(e=>!e.done)&&!fx.some(x=>!(d.fx||{})[x.id]))el("small",P," · nothing yet");
+ const D=clear("#daydid");if(future)return;
+ el("h2",D,"What you did").style.marginTop="16px";
+ const done=[...d.top.filter(x=>x.t&&x.d).map(x=>"Top 3: "+x.t),...ev.filter(e=>e.done).map(e=>(e.time?h12(e.time)+"  ":"")+e.t),...fx.filter(x=>(d.fx||{})[x.id]).map(x=>x.t),...(d.list||[]).filter(x=>x.d).map(x=>x.t),...habits().filter(x=>d.hab[x]).map(x=>"Habit: "+x)];
+ if(d.water)done.push("Water: "+d.water+" glasses");
+ if(d.outreach)done.push("Messaged "+d.outreach+" businesses");
+ const sum=a=>(a||[]).filter(x=>x.date===k).reduce((s,x)=>s+x.amt,0),made=sum(m.income),spent=sum(m.spend);
+ if(made)done.push("Made "+money(made));if(spent)done.push("Spent "+money(spent));
+ if(d.line)done.push("Note: "+d.line);
+ done.forEach(t=>row(D,"✓ "+t,false));
+ const head=t=>{el("h2",D,t).style.marginTop="16px"};
+ if(!done.length)el("small",D,past?"Nothing logged that day.":"Nothing checked off yet.");
+ const net=(a,b)=>(a-b>=0?"gained ":"lost ")+money(Math.abs(a-b));
+ head("Money");el("div",D,"That day: made "+money(made)+", spent "+money(spent)+", "+net(made,spent),"ev");
+ const mon=noon(k);mon.setDate(mon.getDate()-(mon.getDay()+6)%7);const a=key(mon);mon.setDate(mon.getDate()+6);const z=key(mon),wk=l=>(l||[]).filter(x=>x.date>=a&&x.date<=z).reduce((s,x)=>s+x.amt,0),wi=wk(m.income),ws=wk(m.spend);
+ el("div",D,"That week: made "+money(wi)+", spent "+money(ws)+", "+net(wi,ws),"ev");
+ const cap=Number(m.weekMax)||50;el("div",D,ws>cap?"Over your "+money(cap)+" weekly max by "+money(ws-cap):"Under your "+money(cap)+" weekly max, "+money(cap-ws)+" left","ev");
+ head("Your goals");const G=m.goals||[];G.forEach(g=>row(D,(g.d?"✓ Reached: ":"○ ")+g.t,false));if(!G.length)el("small",D,"No goals yet. Add them on the Goals tab.")}
+$("#wprev").onclick=()=>{wkOff--;shiftSel(-7)};$("#wnext").onclick=()=>{wkOff++;shiftSel(7)};
+function shiftSel(n){const x=noon(sel||today);x.setDate(x.getDate()+n);sel=key(x);renderWeek()}
+$("#dayform").onsubmit=e=>{e.preventDefault();const t=$("#dayt").value.trim();if(!t||!ready)return;const k=sel||today,h=$("#dayh").value,base=parseDay(t,noon(k).getDay()),items=base.length?base:[{t,time:""}];
+ $("#dayt").value=$("#dayh").value="";
+ saveMain({events:[...events(),...items.map((x,i)=>({id:uid(),t:x.t,date:k,time:x.time||(i?"":h)}))]})};
+function personalize(m){
+ const s=document.documentElement.style;if(m.accent){s.setProperty("--a",m.accent);s.setProperty("--b",m.accent)}else{s.removeProperty("--a");s.removeProperty("--b")}
+ val($("#pname"),m.who||"");if(m.accent)val($("#pcolor"),m.accent);
+ const hid=new Set(m.hidden||[]),L=clear("#pcards"),seen=new Set();
+ $$(".page:not(#p-me) .card").forEach(c=>{const t=c.querySelector("h2")?.textContent.trim();if(!t||c.id==="topcard")return;c.classList.toggle("off",hid.has(t));if(seen.has(t))return;seen.add(t);
+  const b=el("button",L,(hid.has(t)?"○ ":"✓ ")+t,hid.has(t)?"":"on");b.type="button";b.setAttribute("aria-pressed",!hid.has(t));b.onclick=()=>{hid.has(t)?hid.delete(t):hid.add(t);saveMain({hidden:[...hid]})}})}
+$("#pname").onchange=e=>{if(ready)saveMain({who:e.target.value.trim()})};
+$("#pcolor").onchange=e=>{if(ready)saveMain({accent:e.target.value})};
+$("#pcolorx").onclick=()=>{if(ready)saveMain({accent:""})};
 form("#tell","#say",async t=>{const msg=$("#tellmsg");
  const plain=()=>addParsed(t,msg);
  if(!sample){plain();return}
@@ -452,4 +502,12 @@ button:active{transform:scale(.92);transition-duration:.06s}
 input,select{transition:border-color .2s,background-color .2s,box-shadow .2s}
 #syncbox:not([hidden]){animation:rise .28s cubic-bezier(.22,1,.36,1)}
 small:not(:empty){animation:rise .3s ease-out}
-}</style><style>@media(max-width:600px){body{padding-top:56px!important}}</style><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script></body></html>
+}</style><style>.week div{cursor:pointer}.week div.sel{background-color:#ffffff66!important;box-shadow:0 0 0 2px var(--a)}#dayplan .ev,#daydid .ev{margin-top:6px}</style><style>.glass i{transition:height .9s cubic-bezier(.34,1.35,.64,1)}
+@media(prefers-reduced-motion:no-preference){.glass i:not([style*="height: 0%"])::before{content:"";position:absolute;left:-30%;right:-30%;top:-5px;height:11px;border-radius:50%;background:#7cc4ff;animation:slosh 1.8s ease-in-out infinite alternate}
+@keyframes slosh{from{transform:translateX(-12%) rotate(-4deg)}to{transform:translateX(12%) rotate(4deg)}}}</style><style>h2.ico{display:flex;align-items:center;gap:8px}h2.ico svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}h2.ico .moon{fill:#b9a7ff;stroke:#b9a7ff}
+.book{position:relative;display:grid;grid-template-columns:1fr 1fr;background:#6b4a32;padding:7px;border-radius:14px;box-shadow:0 10px 24px #0005;perspective:900px}
+.book .leaf{background:linear-gradient(90deg,#fbf6e9 88%,#e6dcc4);color:#33291d;padding:12px;border-radius:8px 2px 2px 8px;min-width:0}.book .leaf+.leaf{background:linear-gradient(270deg,#fbf6e9 88%,#e6dcc4);border-radius:2px 8px 8px 2px}
+.book label{color:#6a5a45}.book :is(input,textarea){background:transparent!important;color:#33291d!important;border:0!important;border-bottom:1px solid #b9a98a!important;border-radius:0!important;box-shadow:none!important;width:100%;font-family:Georgia,serif}.book textarea{resize:none;line-height:26px;background-image:repeating-linear-gradient(#0000 0 25px,#b9a98a66 25px 26px)!important;border:0!important}.book ::placeholder{color:#9a8a70}
+.book .flip{position:absolute;top:7px;bottom:7px;left:50%;right:7px;background:#f4ecd8;border-radius:2px 8px 8px 2px;transform-origin:left center;opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){.show .book .flip{animation:turn 1.3s ease-in-out .25s both}.z1{animation:zz 2.4s ease-in-out infinite}.z2{animation:zz 2.4s ease-in-out .8s infinite}
+@keyframes turn{0%{opacity:1;transform:rotateY(0)}99%{opacity:1}100%{opacity:0;transform:rotateY(-180deg)}}@keyframes zz{0%,100%{opacity:.25;transform:translateY(1px)}50%{opacity:1;transform:translateY(-2px)}}}</style><style>h2.ico{justify-content:flex-start!important}#spbar{transition:width .6s}#spcard.over :is(#spt,#spleft){color:#ff6b6b}#spcard.over #spbar{background:#ff6b6b}</style><style>.card.off{display:none!important}#pcards{display:flex;flex-wrap:wrap;gap:6px}#pcards button{padding:8px 12px}#pcolor{height:44px;padding:4px;cursor:pointer}</style><style>@media(max-width:600px){body{padding-top:56px!important}}</style><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script></body></html>
