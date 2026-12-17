@@ -109,7 +109,7 @@ nav svg{width:24px;height:24px;margin:0;fill:none;stroke:currentColor;stroke-wid
 <section class="card" data-ring hidden><h2>Day ring</h2><svg viewBox="0 0 120 120" width="120"><circle cx="60" cy="60" r="50" fill="none" stroke="#8883" stroke-width="12"/><circle id="ring" cx="60" cy="60" r="50" fill="none" stroke="var(--b)" stroke-width="12" stroke-linecap="round" pathLength="100" transform="rotate(-90 60 60)"/><text id="score" x="60" y="68" text-anchor="middle" font-size="24" font-weight="700"></text></svg><small id="streak"></small></section>
 <section class="card w6"><h2>Your day by the hour</h2><form class="row" id="tlform"><input type="text" id="tlt" placeholder="What"><input type="time" id="tlh" aria-label="Time" style="flex:none;width:auto"><button>Add</button></form><div class="row"><button type="button" id="nsb"></button></div><div id="timeline"></div></section>
 <section class="card w6"><h2>Repeats</h2><form class="row" id="fxform" style="flex-wrap:wrap"><input type="text" id="fxt" placeholder="Gym, homework, Nubleh work…" style="flex-basis:100%"><input type="time" id="fxh" aria-label="Time" style="flex:1;width:auto"><select id="fxr" aria-label="Repeat" style="flex:1;width:auto"><option value="all">Every day</option><option value="school">School days</option><option value="wknd">Weekends</option><option value="days">Pick days</option></select><div id="fxdays" hidden style="flex-basis:100%"></div><button>Add</button></form><small id="fxmsg"></small><div id="fxlist"></div><small>With a time it shows in your day by the hour. Leave the time empty and it shows under No set time.</small></section>
-<section class="card w3"><h2>No set time</h2><div id="sched"></div><h2 style="margin-top:16px">Anytime</h2><form class="row" id="add"><input type="text" id="new" placeholder="Add a task"><button>Add</button></form><div id="list"></div></section>
+<section class="card w3"><h2>No set time</h2><div id="sched"></div><h2 style="margin-top:16px">Anytime</h2><form class="row" id="add"><input type="text" id="new" placeholder="Add a task"><button>Add</button></form><small id="addmsg"></small><div id="list"></div></section>
 <section class="card w3"><h2>Habits</h2><div id="habits"></div></section>
 <section class="card w6"><h2>School work and deadlines</h2><form class="row" id="schform"><input type="text" id="sct" placeholder="Essay, math homework, exam…"><input type="date" id="scd" aria-label="Due date" style="flex:none;width:auto"><button>Add</button></form><div id="school"></div></section>
 <section class="card w6" id="outcard"><h2>Nubleh outreach</h2><div class="row"><div class="big" id="outn">0</div><small style="flex:1">businesses messaged today</small><button id="outm" aria-label="Remove one">−</button><button id="outp" class="on" aria-label="Add one">+ 1</button></div><div class="bar"><i id="outbar"></i></div><small id="outw"></small><label>Weekly goal<input id="outgoal" inputmode="numeric" placeholder="25"></label><form class="row" id="leadform"><input type="text" id="leadn" placeholder="Business you messaged"><button>Add</button></form><small>Adding a name also counts as +1.</small><div id="leads"></div></section>
@@ -279,7 +279,7 @@ function render(){
    el("div",t,wl?wl+" glass"+(wl>1?"es":"")+" of water to go.":"Water done.");
    el("small",t,"Day score so far: "+score(d)+"%. Write one line about today under Read and reflect.")}}
 }
-$("#add").onsubmit=e=>{e.preventDefault();const t=$("#new").value.trim();if(!t||!ready)return;$("#new").value="";edit(d=>d.list.push({t}))};
+$("#add").onsubmit=e=>{e.preventDefault();const t=$("#new").value.trim();if(!t||!ready)return;$("#new").value="";addParsed(t,$("#addmsg"))};
 function monKey(){const x=new Date();x.setDate(x.getDate()-(x.getDay()+6)%7);return key(x)}
 $("#inform").onsubmit=e=>{e.preventDefault();const a=parseFloat($("#ina").value.replace(/[$,]/g,""));if(!ready||!(a>0))return;saveMain({income:[...(main().income||[]),{id:uid(),amt:a,src:$("#ins").value,t:$("#inn").value.trim(),date:today}]});$("#ina").value=$("#inn").value=""};
 $("#spform").onsubmit=e=>{e.preventDefault();const a=parseFloat($("#spa").value.replace(/[$,]/g,""));if(!ready||!(a>0))return;saveMain({spend:[...(main().spend||[]),{id:uid(),amt:a,src:$("#sps").value,t:$("#spn").value.trim(),date:today}]});$("#spa").value=$("#spn").value=""};
@@ -306,14 +306,54 @@ $("#fxr").onchange=e=>$("#fxdays").hidden=e.target.value!=="days";
 $("#fxform").onsubmit=e=>{e.preventDefault();const t=$("#fxt").value.trim(),r=$("#fxr").value,days=[...$$("#fxdays .on")].map(b=>+b.dataset.wd);if(!t||!ready)return;if(r==="days"&&!days.length){$("#fxmsg").textContent="Tap at least one day.";return}$("#fxmsg").textContent="";saveMain({fixed:[...(main().fixed||[]),{id:uid(),t,time:$("#fxh").value,r,...(r==="days"?{days}:{})}]});$("#fxt").value=$("#fxh").value=""};
 form("#tlform","#tlt",t=>{saveMain({events:[...events(),{id:uid(),t,date:today,time:$("#tlh").value}]});$("#tlh").value=""});
 $("#habedit").onchange=e=>saveMain({habits:[...new Set(e.target.value.split("\n").map(x=>x.trim()).filter(Boolean))]});
+const DAYS=["sunday","monday","tuesday","wednesday","thursday","friday","saturday"];
+const START="(?:i\\b|i'm\\b|i've\\b|then|also|after|pick|drop|go|call|text|get|buy|have|do|make|take|finish|study|clean|email|message|meet|pay|send|walk|feed|work)";
+function parseDay(text,dow){
+ const s=text.replace(/[’]/g,"'").replace(/\b([ap])\.\s?m\b\.?/gi,"$1m").replace(/\bo'?clock\b/gi,"");
+ const TIME=/(?:\b(?:at|by|around)\s+|@\s*)(\d{1,2})(?::([0-5]\d))?(?:\s*([ap]m)\b)?(?![\d\/])|\b(\d{1,2})(?::([0-5]\d))?\s*([ap]m)\b|\b(\d{1,2}):([0-5]\d)\b|\b(?:at\s+)?(noon|midnight)\b/i;
+ let parts=[];
+ for(const c of s.split(/\.(?=\s|$)|[;!?\n,]+|\b(?:and then|and also|then|also|plus)\b/i).map(x=>(x||"").trim()).filter(Boolean)){
+  const bits=c.split(/\s+and\s+/i);let cur=bits.shift();
+  for(const b of bits){if(new RegExp("^"+START,"i").test(b)||TIME.test(cur)){parts.push(cur);cur=b}else cur+=" and "+b}
+  parts.push(cur)}
+ const out=[];let day=null;
+ for(let p of parts){
+  let time="",off=null,m;
+  const pmHint=/\b(tonight|evening|afternoon|night)\b/i.test(p),amHint=/\bmorning\b/i.test(p);
+  if(m=p.match(/\b(?:on\s+)?(?:next\s+|this\s+)?(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/i)){off=(DAYS.indexOf(m[1].toLowerCase())-dow+7)%7||7;p=p.replace(m[0]," ")}
+  else if(m=p.match(/\b(?:day after tomorrow)\b/i)){off=2;p=p.replace(m[0]," ")}
+  else if(m=p.match(/\btomorrow(?:'s)?\b/i)){off=1;p=p.replace(m[0]," ")}
+  else if(m=p.match(/\b(today|tonight)\b/i)){off=0;p=p.replace(m[0]," ")}
+  if(m=p.match(TIME)){
+   if(m[9])time=m[9].toLowerCase()==="noon"?"12:00":"00:00";
+   else{let h=+(m[1]||m[4]||m[7]),mi=m[2]||m[5]||m[8]||"00",ap=(m[3]||m[6]||"").toLowerCase();
+    if(!ap&&h<=12)ap=pmHint?"pm":amHint?"am":(h>=7&&h<12?"am":"pm");
+    if(ap&&h<=12)h=h%12+(ap==="pm"?12:0);
+    if(h<24)time=String(h).padStart(2,"0")+":"+mi}
+   if(time)p=p.replace(m[0]," ")}
+  p=p.replace(/\b(?:in the|this)\s+(?:morning|afternoon|evening)\b|\bat night\b/gi," ").replace(/\s+/g," ").trim();
+  let prev;do{prev=p;p=p.replace(/^(?:and|so|um+|uh+|like|okay|ok|oh|but|then|also|plus)\b\s*/i,"").replace(/^(?:i\s+(?:have|need|got|want)\s+to|i've\s+got\s+to|i've\s+got|i\s+gotta|i\s+have|i\s+got|i'm\s+going\s+to|i\s+will|i'll|have\s+to|need\s+to|gotta|there's|there\s+is)\b\s*/i,"").replace(/^(?:go\s+(?:and\s+)?(?=pick|get|buy|drop))/i,"").replace(/^(?:a|an)\s+/i,"")}while(p!==prev);
+  p=p.replace(/\s+(?:at|on|by|for|and|is)$/i,"").trim();
+  if(off!==null)day=/\bdue\b/i.test(p)?day:off;
+  if(!p||/^(?:at|on|by|is|it's|that's)$/i.test(p)){const l=out[out.length-1];if(l){if(time&&!l.time){l.time=time;if(l.off===null)l.off=day}if(off!==null)l.off=off}continue}
+  out.push({t:p[0].toUpperCase()+p.slice(1),time,off:off!==null?off:time?day:null})}
+ return out}
+function addParsed(t,msg){
+ const items=parseDay(t,new Date().getDay()).map(x=>({t:x.t,time:x.time,date:x.off===null?(x.time?today:""):inDays(x.off)}));
+ if(!items.length)items.push({t,time:"",date:""});
+ const ev=items.filter(x=>x.date),any=items.filter(x=>!x.date);
+ if(ev.length)saveMain({events:[...events(),...ev.map(x=>({id:uid(),t:x.t,date:x.date,time:x.time}))]});
+ if(any.length)edit(d=>d.list.push(...any.map(x=>({t:x.t}))));
+ const when=x=>!x.date?"anytime":(x.date===today?"today":x.date===inDays(1)?"tomorrow":x.date.slice(5))+(x.time?" "+((+x.time.slice(0,2)%12)||12)+(x.time.slice(3)==="00"?"":":"+x.time.slice(3))+(x.time<"12"?" am":" pm"):"");
+ msg.textContent="Added "+items.length+": "+items.map(x=>x.t+" ("+when(x)+")").join(", ")+"."}
 form("#tell","#say",async t=>{const msg=$("#tellmsg");
- const plain=()=>edit(d=>d.list.push({t}));
- if(!sample){plain();msg.textContent="Added as one task.";return}
+ const plain=()=>addParsed(t,msg);
+ if(!sample){plain();return}
  msg.textContent="Sorting…";
  try{const out=await sample.json(`Today is ${today} (${new Date().toLocaleDateString("en-US",{weekday:"long"})}). Split this into tasks. Reply with only JSON: [{"t":"short task","date":"YYYY-MM-DD","time":"HH:MM 24h or empty"}]. Text: ${JSON.stringify(t)}`,{modelTier:"quick"});
   const add=(Array.isArray(out)?out:[]).filter(x=>x&&x.t).map(x=>({id:uid(),t:String(x.t),date:/^\d{4}-\d\d-\d\d$/.test(x.date)?x.date:today,time:/^\d\d:\d\d$/.test(x.time)?x.time:""}));
   if(!add.length)throw 0;saveMain({events:[...events(),...add]});msg.textContent="Added "+add.length+". Check Schedule and Week."}
- catch(e){plain();msg.textContent="Couldn't sort it, so it's saved under Anytime."}});
+ catch(e){plain()}});
 const COACH={sleep:"a sleep habits coach",food:"a food and water habits coach. Never give calorie targets, diets or weight-loss numbers",move:"a beginner-friendly movement coach",content:"a short-video content coach for Nubleh Studio, which edits reels for local businesses"};
 $$(".coach").forEach(f=>f.onsubmit=async e=>{e.preventDefault();const k=f.dataset.c,i=f.querySelector("input"),q=i.value.trim()||i.placeholder,out=$("#ans-"+k);
  if(!sample){out.textContent="Coaches need the web version. This phone version can't run them.";return}
