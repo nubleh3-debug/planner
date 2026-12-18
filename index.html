@@ -407,7 +407,11 @@ form("#tell","#say",async t=>{const msg=$("#tellmsg");
  catch(e){plain()}});
 const COACH={sleep:"a sleep habits coach",food:"a food and water habits coach. Never give calorie targets, diets or weight-loss numbers",move:"a beginner-friendly movement coach",content:"a short-video content coach for Nubleh Studio, which edits reels for local businesses"};
 $$(".coach").forEach(f=>f.onsubmit=async e=>{e.preventDefault();const k=f.dataset.c,i=f.querySelector("input"),q=i.value.trim()||i.placeholder,out=$("#ans-"+k);
- if(!sample){out.textContent="Coaches need the web version. This phone version can't run them.";return}
+ if(!sample){const days=Object.keys(docs).filter(x=>x.startsWith("day-")).sort().slice(-7).map(x=>{const d=docs[x];return{date:x.slice(4),sleepHours:sleepHrs(d),water:d.water,energy:d.energy,mood:d.mood,habits:d.hab}});
+  const text=`You are ${COACH[k]}. Be direct, under 80 words, plain text, no medical advice. Recent days: ${JSON.stringify(days)}. Question: ${q}`,done="Copied. Claude is opening: paste it there and send.",nat=window.webkit?.messageHandlers?.ask;
+  if(nat){nat.postMessage(text);out.textContent=done;return}
+  const w=window.open("https://claude.ai/new","_blank");
+  try{await navigator.clipboard.writeText(text);out.textContent=w?done:"Copied. Open Claude and paste it."}catch(x){out.textContent="Copy this into Claude: "+text}return}
  const week=Object.keys(docs).filter(x=>x.startsWith("day-")).sort().slice(-7).map(x=>{const d=docs[x];return{date:x.slice(4),sleepHours:sleepHrs(d),water:d.water,energy:d.energy,mood:d.mood,habits:d.hab}});
  const btn=f.querySelector("button");btn.disabled=true;out.textContent="Thinking…";
  try{await sample(`You are ${COACH[k]}. Be direct, under 80 words, plain text, no medical advice. Recent days: ${JSON.stringify(week)}. Question: ${q}`,{onText:({text})=>out.textContent=text,cache:false})}
