@@ -107,7 +107,7 @@ nav svg{width:24px;height:24px;margin:0;fill:none;stroke:currentColor;stroke-wid
 <section class="card w6"><h2>Tell me your day</h2><form class="row" id="tell"><input type="text" id="say" placeholder="gym at 6, call mom tomorrow 10am"><button type="button" id="mic" hidden aria-label="Dictate">🎙</button><button>Sort it</button></form><small id="tellmsg"></small></section>
 <section class="card w6" id="topcard" style="order:-1"><h2>Top 3 today</h2><div id="top"></div><div id="roll"></div><div class="row"><button id="start" class="on" hidden>Start my day</button></div><small>Finish these and the day counts.</small></section>
 <section class="card" data-ring hidden><h2>Day ring</h2><svg viewBox="0 0 120 120" width="120"><circle cx="60" cy="60" r="50" fill="none" stroke="#8883" stroke-width="12"/><circle id="ring" cx="60" cy="60" r="50" fill="none" stroke="var(--b)" stroke-width="12" stroke-linecap="round" pathLength="100" transform="rotate(-90 60 60)"/><text id="score" x="60" y="68" text-anchor="middle" font-size="24" font-weight="700"></text></svg><small id="streak"></small></section>
-<section class="card w6"><h2>Your day by the hour</h2><form class="row" id="tlform"><input type="text" id="tlt" placeholder="What"><input type="time" id="tlh" aria-label="Time" style="flex:none;width:auto"><button>Add</button></form><div class="row"><button type="button" id="nsb"></button></div><div id="timeline"></div></section>
+<section class="card w6"><h2>Your day by the hour</h2><form class="row" id="tlform"><input type="text" id="tlt" placeholder="What"><input type="time" id="tlh" aria-label="Time" style="flex:none;width:auto"><button>Add</button></form><div class="row"><button type="button" id="nsb"></button></div><div class="row" style="flex-wrap:wrap"><button type="button" id="planb" class="on">Plan my day</button><label style="flex:1;min-width:120px">Done by<input type="time" id="planend" value="21:00"></label></div><small id="planmsg"></small><div id="timeline"></div></section>
 <section class="card w6"><h2>Repeats</h2><form class="row" id="fxform" style="flex-wrap:wrap"><input type="text" id="fxt" placeholder="Gym, homework, Nubleh work…" style="flex-basis:100%"><input type="time" id="fxh" aria-label="Time" style="flex:1;width:auto"><select id="fxr" aria-label="Repeat" style="flex:1;width:auto"><option value="all">Every day</option><option value="school">School days</option><option value="wknd">Weekends</option><option value="days">Pick days</option></select><div id="fxdays" hidden style="flex-basis:100%"></div><button>Add</button></form><small id="fxmsg"></small><div id="fxlist"></div><small>With a time it shows in your day by the hour. Leave the time empty and it shows under No set time.</small></section>
 <section class="card w3"><h2>No set time</h2><div id="sched"></div><h2 style="margin-top:16px">Anytime</h2><form class="row" id="add"><input type="text" id="new" placeholder="Add a task"><button>Add</button></form><small id="addmsg"></small><div id="list"></div></section>
 <section class="card w3"><h2>Habits</h2><div id="habits"></div></section>
@@ -397,6 +397,25 @@ function personalize(m){
 $("#pname").onchange=e=>{if(ready)saveMain({who:e.target.value.trim()})};
 $("#pcolor").onchange=e=>{if(ready)saveMain({accent:e.target.value})};
 $("#pcolorx").onclick=()=>{if(ready)saveMain({accent:""})};
+function planDay(){
+ const msg=$("#planmsg"),m=main(),d=day(),now=new Date(),mins=t=>+t.slice(0,2)*60+ +t.slice(3,5),fmt=n=>String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
+ let start=Math.ceil((now.getHours()*60+now.getMinutes()+5)/15)*15,end=mins($("#planend").value||"21:00");
+ if(end-start<20){msg.textContent="Not enough time left before "+h12($("#planend").value||"21:00")+". Move 'Done by' later.";return}
+ const busy=[];const hold=(t,l)=>{if(t)busy.push([mins(t),mins(t)+l])};
+ events().filter(e=>e.date===today&&e.time&&!e.done).forEach(e=>hold(e.time,e.len||60));
+ (m.fixed||[]).filter(x=>x.time&&repeats(x,d,now.getDay())&&!(d.fx||{})[x.id]).forEach(x=>hold(x.time,60));
+ if([1,2,3,4,5].includes(now.getDay())&&!d.noSchool){busy.push([5*60,15*60+20])}
+ const have=new Set(events().filter(e=>e.date===today).map(e=>e.t.toLowerCase()));
+ const jobs=[...d.top.filter(x=>x.t&&!x.d).map(x=>({t:x.t,len:45})),...(d.list||[]).filter(x=>x.t&&!x.d).map(x=>({t:x.t,len:30}))].filter(j=>!have.has(j.t.toLowerCase()));
+ if(!jobs.length){msg.textContent="Nothing to place. Add tasks to Top 3 or No set time first.";return}
+ const add=[],left=[];let cur=start;
+ for(const j of jobs){let placed=false;
+  while(cur+j.len<=end){const hit=busy.find(b=>cur<b[1]&&cur+j.len>b[0]);if(hit){cur=Math.ceil(hit[1]/15)*15;continue}
+   add.push({id:uid(),t:j.t,date:today,time:fmt(cur),len:j.len,planned:true});cur=Math.ceil((cur+j.len+10)/15)*15;placed=true;break}
+  if(!placed)left.push(j.t)}
+ if(add.length)saveMain({events:[...events(),...add]});
+ msg.textContent=(add.length?"Planned "+add.length+" between "+h12(add[0].time)+" and "+h12(fmt(Math.max(...add.map(a=>mins(a.time)+a.len))))+".":"")+(left.length?" No room left for: "+left.join(", ")+".":"")}
+$("#planb").onclick=()=>{if(ready)planDay()};
 form("#tell","#say",async t=>{const msg=$("#tellmsg");
  const plain=()=>addParsed(t,msg);
  if(!sample){plain();return}
