@@ -424,7 +424,8 @@ function tip(k,q){
  if(has(/client|business|pitch|message|sell/))return "Message one local business today: name one thing you like about their page, offer the $75 short-video trial, and ask if they want to see an example.";
  return pick(["3 reel ideas: a before and after, the owner answering one common question, and a 15 second behind the scenes.","3 reel ideas: a day in the shop, a customer's reaction, and the most popular item being made.","3 reel ideas: a myth about the business, a satisfying close-up of the work, and how to book in 10 seconds."])}
 $$(".coach").forEach(f=>f.onsubmit=async e=>{e.preventDefault();const k=f.dataset.c,i=f.querySelector("input"),q=i.value.trim()||i.placeholder,out=$("#ans-"+k);
- if(!sample){out.textContent=tip(k,q);return}
+ if(!sample){out.textContent="Thinking…";const days=Object.keys(docs).filter(x=>x.startsWith("day-")).sort().slice(-7).map(x=>{const d=docs[x];return{date:x.slice(4),sleepHours:sleepHrs(d),water:d.water,energy:d.energy,mood:d.mood,habits:d.hab}});
+  try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),15000);const r=await fetch("https://nubleh-planner.netlify.app/.netlify/functions/coach",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({role:COACH[k],q:q.slice(0,300),days}),signal:ctl.signal});const j=await r.json();if(!j.text)throw 0;out.textContent=j.text}catch(e){out.textContent=tip(k,q)}return}
  const week=Object.keys(docs).filter(x=>x.startsWith("day-")).sort().slice(-7).map(x=>{const d=docs[x];return{date:x.slice(4),sleepHours:sleepHrs(d),water:d.water,energy:d.energy,mood:d.mood,habits:d.hab}});
  const btn=f.querySelector("button");btn.disabled=true;out.textContent="Thinking…";
  try{await sample(`You are ${COACH[k]}. Be direct, under 80 words, plain text, no medical advice. Recent days: ${JSON.stringify(week)}. Question: ${q}`,{onText:({text})=>out.textContent=text,cache:false})}
