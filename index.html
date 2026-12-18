@@ -139,7 +139,7 @@ nav svg{width:24px;height:24px;margin:0;fill:none;stroke:currentColor;stroke-wid
 <div class="grid page" id="p-notes"><section class="card w6"><h2>Notes</h2><form id="noteform"><textarea id="note" rows="3" placeholder="Write it down"></textarea><div class="row"><button>Save note</button></div></form><div id="notes"></div></section></div>
 <div class="grid page" id="p-coach">
 <section class="card w6"><small>Coaches see your last 7 days and use your Claude plan's usage. Not medical advice.</small></section>
-<section class="card w3"><h2>Sleep coach</h2><form class="row coach" data-c="sleep"><input type="text" placeholder="How do I get to bed earlier?"><button>Ask</button></form><div class="ans" id="ans-sleep"></div></section><section class="card w3"><h2>Food and water coach</h2><form class="row coach" data-c="food"><input type="text" placeholder="Easy way to drink more water?"><button>Ask</button></form><div class="ans" id="ans-food"></div></section><section class="card w3"><h2>Movement coach</h2><form class="row coach" data-c="move"><input type="text" placeholder="Plan me a 20 minute workout"><button>Ask</button></form><div class="ans" id="ans-move"></div></section><section class="card w3"><h2>Content coach</h2><form class="row coach" data-c="content"><input type="text" placeholder="Give me 3 reel ideas"><button>Ask</button></form><div class="ans" id="ans-content"></div></section>
+<section class="card w3"><h2>Sleep coach</h2><small>Built-in tips, not live AI.</small><form class="row coach" data-c="sleep"><input type="text" placeholder="How do I get to bed earlier?"><button>Ask</button></form><div class="ans" id="ans-sleep"></div></section><section class="card w3"><h2>Food and water coach</h2><form class="row coach" data-c="food"><input type="text" placeholder="Easy way to drink more water?"><button>Ask</button></form><div class="ans" id="ans-food"></div></section><section class="card w3"><h2>Movement coach</h2><form class="row coach" data-c="move"><input type="text" placeholder="Plan me a 20 minute workout"><button>Ask</button></form><div class="ans" id="ans-move"></div></section><section class="card w3"><h2>Content coach</h2><form class="row coach" data-c="content"><input type="text" placeholder="Give me 3 reel ideas"><button>Ask</button></form><div class="ans" id="ans-content"></div></section>
 <section class="card w6"><h2>Your sign</h2><select id="sign" aria-label="Sign"></select><div class="ans" id="horo"></div><div class="row"><button id="horobtn">Today's thought</button></div><small>For fun only.</small></section>
 </div>
 <div class="grid page" id="p-me">
@@ -406,12 +406,25 @@ form("#tell","#say",async t=>{const msg=$("#tellmsg");
   if(!add.length)throw 0;saveMain({events:[...events(),...add]});msg.textContent="Added "+add.length+". Check Schedule and Week."}
  catch(e){plain()}});
 const COACH={sleep:"a sleep habits coach",food:"a food and water habits coach. Never give calorie targets, diets or weight-loss numbers",move:"a beginner-friendly movement coach",content:"a short-video content coach for Nubleh Studio, which edits reels for local businesses"};
+function tip(k,q){
+ const days=Object.keys(docs).filter(x=>x.startsWith("day-")).sort().slice(-7).map(x=>day(x.slice(4))),mean=a=>{a=a.filter(x=>x!=null&&x>0);return a.length?a.reduce((s,x)=>s+x,0)/a.length:null},s=q.toLowerCase(),has=r=>r.test(s);
+ const n=(tip.n=(tip.n||0)+1),pick=a=>a[n%a.length];
+ if(k==="sleep"){const h=mean(days.map(sleepHrs)),log=h==null?"Log bed and wake times so I can see your pattern. ":"You're averaging "+h.toFixed(1)+" hours. ";
+  if(has(/wake|morning|alarm|tired/))return log+pick(["Put your alarm across the room and open the blinds right away.","Get up at the same time every day, weekends too.","Drink a glass of water and get some daylight first thing."]);
+  return log+pick(["Set a bedtime alarm and start winding down when it rings.","Charge your phone across the room, not in bed.","Move bedtime 15 minutes earlier every few nights until it sticks.","Keep the room dark, cool and quiet."])}
+ if(k==="food"){const w=mean(days.map(x=>x.water)),log=w==null?"Tap + glass so I can track your water. ":"You're averaging "+w.toFixed(1)+" of 8 glasses. ";
+  if(has(/food|eat|meal|snack|breakfast|lunch|dinner/))return pick(["Plan your next meal before you get hungry.","Put something from a fruit or vegetable on the plate.","Don't skip breakfast on busy days. Something quick like fruit and yogurt works."]);
+  return log+pick(["Keep a full bottle where you can see it.","Drink one glass when you wake up and one with each meal.","Refill your bottle every time you change what you're doing."])}
+ if(k==="move"){const plan="20 minutes: 3 minutes marching in place, then 3 rounds of 10 squats, 8 push-ups (knees are fine), 10 lunges each leg and a 20 second plank, then stretch. Stop if something hurts.";
+  if(has(/walk|run|cardio/))return "Walk 5 minutes, then switch between 1 minute fast and 1 minute easy for 10 minutes, and cool down for 5.";
+  if(has(/stretch|sore/))return "Stretch 30 seconds each: calves, hamstrings, hips, chest and shoulders. Go gently, never into pain.";
+  if(has(/push/))return "Do 3 sets, stopping 2 reps before you can't. Rest a minute between sets and add one rep next time.";
+  return plan}
+ if(has(/hook|caption/))return pick(["Hook: Watch what this looks like 30 seconds later.","Hook: Most people in Silver Spring don't know this place does this.","Caption: Same shop, new look. Which one would you pick?"]);
+ if(has(/client|business|pitch|message|sell/))return "Message one local business today: name one thing you like about their page, offer the $75 short-video trial, and ask if they want to see an example.";
+ return pick(["3 reel ideas: a before and after, the owner answering one common question, and a 15 second behind the scenes.","3 reel ideas: a day in the shop, a customer's reaction, and the most popular item being made.","3 reel ideas: a myth about the business, a satisfying close-up of the work, and how to book in 10 seconds."])}
 $$(".coach").forEach(f=>f.onsubmit=async e=>{e.preventDefault();const k=f.dataset.c,i=f.querySelector("input"),q=i.value.trim()||i.placeholder,out=$("#ans-"+k);
- if(!sample){const days=Object.keys(docs).filter(x=>x.startsWith("day-")).sort().slice(-7).map(x=>{const d=docs[x];return{date:x.slice(4),sleepHours:sleepHrs(d),water:d.water,energy:d.energy,mood:d.mood,habits:d.hab}});
-  const text=`You are ${COACH[k]}. Be direct, under 80 words, plain text, no medical advice. Recent days: ${JSON.stringify(days)}. Question: ${q}`,done="Copied. Claude is opening: paste it there and send.",nat=window.webkit?.messageHandlers?.ask;
-  if(nat){nat.postMessage(text);out.textContent=done;return}
-  const w=window.open("https://claude.ai/new","_blank");
-  try{await navigator.clipboard.writeText(text);out.textContent=w?done:"Copied. Open Claude and paste it."}catch(x){out.textContent="Copy this into Claude: "+text}return}
+ if(!sample){out.textContent=tip(k,q);return}
  const week=Object.keys(docs).filter(x=>x.startsWith("day-")).sort().slice(-7).map(x=>{const d=docs[x];return{date:x.slice(4),sleepHours:sleepHrs(d),water:d.water,energy:d.energy,mood:d.mood,habits:d.hab}});
  const btn=f.querySelector("button");btn.disabled=true;out.textContent="Thinking…";
  try{await sample(`You are ${COACH[k]}. Be direct, under 80 words, plain text, no medical advice. Recent days: ${JSON.stringify(week)}. Question: ${q}`,{onText:({text})=>out.textContent=text,cache:false})}
